@@ -1,6 +1,6 @@
 # Delivery plan
 
-**Order:** M1, M2, M3, M4, M5. M1 proves the chain and rules with ballots **in the clear** (a known, temporary gap). M2 closes it and carries the most technical risk, so it starts with a spike. M4 needs only M1 and can move earlier.
+**Order:** M1, M2, M3, M4, M5. M1 proves the chain and rules with ballots **in the clear** (a known, temporary gap). M2 closes it and carries the most technical risk, so it starts with a spike. M4 needs M1 and the console app from M2.
 
 **First vertical slice:** [M1](#milestone-m1-thin-slice): a simulated station casts, double votes are rejected, and a script on a separate node reproduces the count.
 
@@ -49,7 +49,7 @@ Acceptance: [FR-8](03-requirements.md#fr-8) criteria pass; script count equals s
 Goal: encrypted ballots, verifiable totals, no ballot ever decrypted.
 Done when: an encrypted simulated election is tallied by 3 trustees and matches ground truth.
 Depends on: M1.
-Covers: FR-6, 7, 12, 20, 21, 22, NFR-1, 6, 14, UP-10, 11, 17.
+Covers: FR-6, 7, 12, 20, 21, 22, 31, 32, NFR-1, 6, 14, UP-10, 11, 17.
 
 <a id="m2-t1"></a>
 ### M2-T1 Spike: proofs on chain (M)
@@ -68,7 +68,7 @@ Acceptance: [NFR-6](03-requirements.md#nfr-6), [NFR-14](03-requirements.md#nfr-1
 <a id="m2-t3"></a>
 ### M2-T3 Key ceremony (L)
 - [ ] M2-T3.1 Commitments, knowledge proofs, encrypted shares, confirm and complain
-- [ ] M2-T3.2 Trustee CLI with encrypted key storage, backup and restore
+- [ ] M2-T3.2 Load the `design-system` skill; create the console app and its Trustee section, with encrypted key files, backup and restore
 
 Acceptance: [FR-6](03-requirements.md#fr-6), [FR-7](03-requirements.md#fr-7) criteria pass; restore rehearsed.
 
@@ -82,16 +82,17 @@ Acceptance: [FR-15](03-requirements.md#fr-15) criteria pass in full.
 <a id="m2-t5"></a>
 ### M2-T5 Decrypt and publish (M)
 - [ ] M2-T5.1 Partials with proofs, on-chain combination, result check
-- [ ] M2-T5.2 Publisher that finds counts
+- [ ] M2-T5.2 Publisher that finds counts, as a button in the console app
 
 Acceptance: [FR-20](03-requirements.md#fr-20), [FR-21](03-requirements.md#fr-21) criteria pass (statuses stubbed until M3-T4).
 
 <a id="m2-t6"></a>
-### M2-T6 Verifier CLI (M)
-- [ ] M2-T6.1 Independent proof, total and result checks
+### M2-T6 Verify section (M)
+- [ ] M2-T6.1 Independent proof, total and result checks in the console app, off the main thread
 - [ ] M2-T6.2 Bytecode comparison and block checkpoints (FR-23)
+- [ ] M2-T6.3 Ward, local government and state on each station; totals by area (FR-32)
 
-Acceptance: [FR-22](03-requirements.md#fr-22), [FR-23](03-requirements.md#fr-23) criteria pass; [NFR-1](03-requirements.md#nfr-1) inspection passes.
+Acceptance: [FR-22](03-requirements.md#fr-22), [FR-23](03-requirements.md#fr-23), [FR-32](03-requirements.md#fr-32) criteria pass; [NFR-1](03-requirements.md#nfr-1) inspection passes.
 
 ## Milestone M3: Station app and close
 
@@ -130,15 +131,15 @@ Acceptance: [FR-19](03-requirements.md#fr-19) criteria pass.
 
 Goal: no single person runs the network or the setup.
 Done when: two or more machines run nodes and setup needs 3 approvals.
-Depends on: M1 (real devices in M3 helpful, not required).
+Depends on: M1, and the console app from M2 (real devices in M3 helpful, not required).
 Covers: FR-1 to 5, 30, NFR-3, 9, 12, UP-15, 16.
 
 <a id="m4-t1"></a>
 ### M4-T1 Governance contract (M)
 - [ ] M4-T1.1 Propose and approve; move setup and devices behind it
-- [ ] M4-T1.2 Governor CLI
+- [ ] M4-T1.2 Govern section of the console app, including finalise
 
-Acceptance: [FR-1](03-requirements.md#fr-1), [FR-2](03-requirements.md#fr-2), [FR-3](03-requirements.md#fr-3) criteria pass.
+Acceptance: [FR-1](03-requirements.md#fr-1), [FR-2](03-requirements.md#fr-2), [FR-3](03-requirements.md#fr-3) and [FR-31](03-requirements.md#fr-31) criteria pass.
 
 <a id="m4-t2"></a>
 ### M4-T2 Join a verifier node (S)
@@ -194,8 +195,8 @@ Acceptance: [NFR-4](03-requirements.md#nfr-4), [NFR-5](03-requirements.md#nfr-5)
 Acceptance: [FR-29](03-requirements.md#fr-29), [NFR-11](03-requirements.md#nfr-11), [NFR-13](03-requirements.md#nfr-13) pass.
 
 <a id="m5-t5"></a>
-### M5-T5 Optional: challenge and dashboard (M)
+### M5-T5 Optional: challenge and results view (M)
 - [ ] M5-T5.1 Cast or challenge (FR-28)
-- [ ] M5-T5.2 Read-only dashboard (FR-24), designed with the `design-system` skill
+- [ ] M5-T5.2 Results view in the Verify section (FR-24)
 
 Acceptance: [FR-24](03-requirements.md#fr-24), [FR-28](03-requirements.md#fr-28) criteria pass.

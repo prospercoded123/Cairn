@@ -6,9 +6,8 @@ How Cairn meets [the requirements](03-requirements.md) on the [approved stack](0
 
 ```mermaid
 flowchart TB
-  subgraph Control["Election control (people, using command-line tools)"]
-    GT["Governors (Governor CLI)"]
-    TT["Trustees (Trustee CLI)"]
+  subgraph Control["Election control (people)"]
+    CA["Console app: Govern and Trustee"]
   end
   subgraph Voting["Voting (polling station)"]
     BV[Simulated BVAS]
@@ -20,13 +19,12 @@ flowchart TB
   end
   subgraph Checking["Checking (anyone)"]
     VN[Verifier node]
-    VC[Verifier CLI and dashboard]
+    VC["Console app: Verify"]
   end
   subgraph Testing["Testing only (not part of a real election)"]
     SIM[Simulator and attack suite]
   end
-  GT -->|setup and approvals| VAL
-  TT -->|key ceremony and shares| VAL
+  CA -->|setup, approvals and key shares| VAL
   BV -->|card key and approval| SA
   SA -->|signed ballots| VAL
   VAL --- C
@@ -35,7 +33,7 @@ flowchart TB
   SIM -->|fake and hostile ballots| VAL
 ```
 
-The three main parties are the stations, the validators and the verifiers. Governors and trustees control the election but do not record ballots. The CLIs are programs those people run, not extra servers.
+The three main parties are the stations, the validators and the verifiers. Governors and trustees control the election but do not record ballots. The console app is one web app with three sections, shown twice because different people use it. It has no server of its own.
 
 | Component | Job | Trust |
 |---|---|---|
@@ -44,24 +42,25 @@ The three main parties are the stations, the validators and the verifiers. Gover
 | Governance contract | M-of-N approval for setup and revocation | Code |
 | Election contract | All acceptance rules, encrypted totals, finalisation, result checks | Code, not upgradeable |
 | Validators | Order and finalise | Safe while fewer than a third are faulty |
-| Verifier node and CLI | Independent re-check | The reader's own |
-| Trustee CLI | Key shares and decryption of totals | Fewer than 3 dishonest |
+| Console app (React) | Govern, Trustee and Verify screens | Run from the user's own machine ([UP-20](#up-20)) |
+| Verifier node | Independent copy of the chain | The reader's own |
+| Trustees | Key shares and decryption of totals | Fewer than 3 dishonest |
 
-**Repository** (pnpm workspace): `contracts/`, `packages/crypto` (ElGamal, proofs, key sharing, card keys), `packages/chain` (ABI, client, shared constants and types), `apps/station`, `apps/dashboard`, `tools/cli` (governor, trustee, cards, verifier), `tools/sim`, `network/` (genesis, Docker Compose), `docs/`.
+**Repository** (pnpm workspace): `contracts/`, `packages/crypto` (ElGamal, proofs, key sharing, card keys), `packages/chain` (ABI, client, shared constants and types), `apps/station`, `apps/console`, `tools/scripts` (cards, health, count), `tools/sim`, `network/` (genesis, Docker Compose), `docs/`.
 
-The station app and every tool use the same `packages/crypto`, and the verifier's proof checks are a second implementation from the Solidity one. A disagreement between them is a bug.
+Both apps and every script use the same `packages/crypto`, and the verifier's proof checks are a second implementation from the Solidity one. A disagreement between them is a bug.
 
 ## Critical path views
 
 | Path | Requirements | Components |
 |---|---|---|
-| [CP-1](#cp-1) Set up and key ceremony | FR-1, 2, 6, 7, 8 | Governor CLI, trustee CLI, contracts |
+| [CP-1](#cp-1) Set up and key ceremony | FR-1, 2, 6, 7, 8 | Console app, card script, contracts |
 | [CP-2](#cp-2) Cast a ballot | FR-9 to 13, 15 | Station app, election contract |
 | [CP-3](#cp-3) Interrupted cast | FR-13, 15 | Station app, contract |
 | [CP-4](#cp-4) Close and finalise | FR-19 | Election contract |
-| [CP-5](#cp-5) Decrypt and publish | FR-20, 21 | Trustee CLI, contract |
-| [CP-6](#cp-6) Verify | FR-22, 23 | Verifier CLI, own node |
-| [CP-7](#cp-7) Revoke a device | FR-2, 19 | Governor CLI, contracts |
+| [CP-5](#cp-5) Decrypt and publish | FR-20, 21 | Console app, contract |
+| [CP-6](#cp-6) Verify | FR-22, 23, 32 | Console app, own node |
+| [CP-7](#cp-7) Revoke a device | FR-2, 19 | Console app, contracts |
 
 <a id="cp-1"></a>
 ### CP-1 Set up and key ceremony
@@ -71,21 +70,23 @@ sequenceDiagram
   autonumber
   actor G as Governors
   actor T as Trustees
-  participant CL as CLI tools
+  participant CL as Card script
+  participant CA as Console app
   participant GC as Governance
   participant EC as Election
   G->>CL: Produce voter cards for each station
   CL-->>G: Printable cards and register roots
-  G->>GC: Propose election and devices
-  G->>GC: Approve, 3 of 5
+  G->>CA: Propose election and devices
+  G->>CA: Approve, 3 of 5
+  CA->>GC: Proposal and approvals
   GC->>EC: Create election
-  T->>EC: Post commitments and proof of knowledge
-  T->>EC: Post shares encrypted to each trustee
-  T->>CL: Check own share against commitments
+  T->>CA: Start key ceremony
+  CA->>EC: Post commitments, proof and encrypted shares
+  CA->>CA: Check own share against commitments
   alt Share does not match
-    CL-->>T: Complain and restart ceremony
+    CA-->>T: Complain and restart ceremony
   else All 5 confirm
-    T->>EC: Confirm share
+    CA->>EC: Confirm share
     EC-->>T: Election key finalised
   end
 ```
@@ -162,14 +163,14 @@ sequenceDiagram
 sequenceDiagram
   autonumber
   actor T as Trustee
-  participant CL as Trustee CLI
+  participant CA as Console app
   participant EC as Election
   participant P as Publisher
-  T->>CL: Decrypt election
-  CL->>EC: Read Counted stations and their encrypted totals
-  CL->>EC: Submit partial decryption with proof
+  T->>CA: Decrypt election
+  CA->>EC: Read Counted stations and their encrypted totals
+  CA->>EC: Submit partial decryption with proof
   alt Proof invalid
-    EC-->>CL: Refuse
+    EC-->>CA: Refuse
   else 3 valid partials
     P->>P: Combine and find each count
     P->>EC: Publish station counts
@@ -186,7 +187,7 @@ The contract combines the partial decryptions and checks that the published coun
 sequenceDiagram
   autonumber
   actor W as Verifier
-  participant V as Verifier CLI
+  participant V as Console app
   participant N as Own node
   W->>V: Verify election
   V->>N: Read contract code, config and events
@@ -194,6 +195,7 @@ sequenceDiagram
   V->>V: Compare code with local build
   V->>V: Re-check ciphertext proofs and rebuild totals
   V->>V: Re-check statuses, partials and results
+  V->>V: Add station results into ward, local government and state totals
   alt Anything differs
     V-->>W: Fail with station and reason
   else All match
@@ -208,16 +210,17 @@ sequenceDiagram
 sequenceDiagram
   autonumber
   actor G as Governors
-  participant CL as Governor CLI
+  participant CA as Console app
   participant GC as Governance
   participant EC as Election
-  G->>CL: Propose revocation
-  G->>GC: Approve, 3 of 5
+  G->>CA: Propose revocation
+  G->>CA: Approve, 3 of 5
+  CA->>GC: Proposal and approvals
   GC->>EC: Revoke device
   alt Device already has accepted ballots
-    EC-->>CL: Station will be Disputed
+    EC-->>CA: Station will be Disputed
   else No accepted ballots
-    EC-->>CL: Spare device can take over
+    EC-->>CA: Spare device can take over
   end
 ```
 
@@ -264,6 +267,9 @@ erDiagram
   }
   STATION {
     uint id PK
+    string ward "fixed at setup"
+    string localGovernment
+    string state
     bytes32 registerRoot "card addresses"
     address bvas "approves voters"
     string status "open, counted, disputed"
@@ -327,7 +333,7 @@ The station device holds only its encrypted keys and its station's register of c
 | Chain data (config, ciphertexts, statuses, results) | Anyone with a node | Life of the network |
 | Device and BVAS keys, register | Station machine | Until the election is verified, then deleted |
 | Card private keys | The printed card only | Production tool writes the file once; delete after printing |
-| Trustee shares and keys | Each trustee, encrypted | Until results are published and verified |
+| Trustee shares and keys | Each trustee, as an encrypted file; in browser memory only while in use | Until results are published and verified |
 
 ## API and integration contracts
 
@@ -427,6 +433,10 @@ Behavior: the chain clock decides the window; the card code can be typed into th
 ### UP-19: A losing bloc switches its validators off to stop voting
 Impact: with more than a third of seats offline, the chain and voting halt. Behavior: the bloc limit means no bloc can do this alone; blocs acting together still can. Recorded ballots are kept and the health command shows who is offline. Not fully prevented. Covered by [M4-T3](05-delivery-plan.md#m4-t3), [M4-T4](05-delivery-plan.md#m4-t4).
 
+<a id="up-20"></a>
+### UP-20: A tampered console page steals a key or shows a false pass
+Impact: a trustee share or governor key leaks, or a bad election looks verified. Behavior: run the app from your own build of the open source, verify against your own node, and never use a hosted copy for keys. Not prevented if the person's machine is compromised. Covered by [M5-T4](05-delivery-plan.md#m5-t4).
+
 ## Security, privacy and compliance
 
 **Attackers:** compromised station device or BVAS or its builder, card producer, dishonest governor or trustee minority, colluding validators, network observer, card thief, outsider with RPC access, and a malicious dependency.
@@ -440,7 +450,7 @@ Impact: with more than a third of seats offline, the chain and voting halt. Beha
 ## Observability and operations
 
 - Tools write structured JSON logs to `logs/` daily; no secrets or choices. The station app keeps a local event log that can be exported.
-- Health: a CLI command reports peers, block height, last block age, validator set.
+- Health: a script reports peers, block height, last block age, validator set.
 - Deploy: Docker Compose with pinned image versions and named volumes. Rollback means starting a new network from genesis; chain data is not migrated.
 - Besu upgrades are deliberate: read the release notes, run the full suite first.
 
@@ -451,7 +461,7 @@ Impact: with more than a third of seats offline, the chain and voting halt. Beha
 | Unit (Vitest, Forge) | Cryptography against known vectors, every contract rule with a negative case, fuzzing of proof inputs |
 | Cross-check | Ballots from TypeScript verified on chain; corrupted ones rejected by both implementations |
 | Integration | Real 4-validator network, simulator, verifier |
-| End to end (Playwright) | Station app: cast, cut the network, reconnect, restart, close |
+| End to end (Playwright) | Station app: cast, cut the network, reconnect, restart, close. Console app: set up, decrypt, verify |
 | Attack suite | [Scenarios](03-requirements.md#attack-scenarios) |
 | Load | 30,000 ballots for NFR-4, 5, 7 |
 

@@ -9,10 +9,10 @@ Approved by user: **yes, 2026-12-28** (DR-1 to DR-4)
 | Chain | Hyperledger Besu, QBFT, free gas, in Docker | Immediate finality, permissioned validators, built-in validator voting | CometBFT, plain Anvil ([DR-1](#dr-1)) |
 | Ballot crypto | Exponential ElGamal on BN254, t-of-n trustee key, encrypted tallying, zero-knowledge validity proofs checked on chain | Individual ballots are never decrypted | Shuffled batches, mixnet ([DR-2](#dr-2)) |
 | Voter credential | A signing key in the QR code on the voter's card, released through a simulated BVAS check | One card per registered voter, no spare tokens, no self-reported count | Drawn ballot cards, BVAS-made passes ([DR-5](#dr-5)) |
-| Application shape | Static web apps and command-line tools that talk to nodes directly. No application server, no database | A server in the middle would be the custodian the project is trying to remove | NestJS relay API ([DR-4](#dr-4)) |
+| Application shape | Two static web apps (station and console) that talk to nodes directly, plus scripts for setup and testing. No application server, no database | A server in the middle would be the custodian the project is trying to remove | NestJS relay API ([DR-4](#dr-4)) |
 | Contracts | Solidity, Foundry | Fast tests and fuzzing | Hardhat |
 | Language and tooling | TypeScript, pnpm workspace, viem | One language across apps, simulator and tools | ethers |
-| Station app | React and Vite | Static, no server needed | Next.js (server features unused) |
+| Station and console apps | React and Vite | Static, no server needed | Next.js (server features unused) |
 | QR scanning | @zxing/browser, with a typed code fallback | The browser barcode API is not dependable on desktop Windows | BarcodeDetector |
 | Curve library | @noble/curves | Includes BN254 and has had several audits | Hand-written curve code |
 | Tests | Vitest, Foundry tests, Playwright | | |
@@ -88,7 +88,7 @@ All are **accepted** (2026-12-28) unless marked superseded.
 **Context.** Apps need to submit and read ballots.
 
 **Options.**
-1. Station app, verifier and dashboard talk to a node over JSON-RPC. All shared state is on chain.
+1. Apps talk to a node over JSON-RPC. All shared state is on chain.
 2. A NestJS API between apps and chain: familiar, but one more trusted custodian and more code.
 
 **Decision (accepted).** Option 1.
@@ -126,6 +126,23 @@ All are **accepted** (2026-12-28) unless marked superseded.
 - Anyone without a seat can still run a verifier.
 
 **Consequences.** At least 4 seats; the demo can grow beyond that ([Q-6](06-assumptions-risks-questions.md#q-6)). Alliances cannot be detected by code, so the bloc limit is a judgement made by governors. No change to contracts or cryptography.
+
+<a id="dr-7"></a>
+### DR-7: One web app for governing, decrypting and checking
+
+**Context.** Governors, trustees and verifiers were to use command-line tools.
+
+**Options.**
+1. One web app with Govern, Trustee and Verify sections, talking to a node over JSON-RPC.
+2. Command-line tools: less to build and fewer places for a key to leak, but harder to learn from and to demo.
+
+**Decision (accepted, 2026-12-30).** Option 1. Card production, the simulator, the attack suite and the health check stay as scripts.
+
+**Consequences.**
+- Still no backend. Nodes must accept requests from the app's address.
+- Keys are loaded from an encrypted file into the browser and never sent.
+- Whoever serves the page can tamper with it, so each person runs it from their own machine and checkers point it at their own node ([UP-20](04-architecture.md#up-20)).
+- The logic lives in shared packages, so the simulator can run the same steps without a screen.
 
 ## Estimated running cost
 

@@ -19,6 +19,7 @@
 | <a id="a-13"></a>A-13 | Web Crypto and camera access work when the station app is served from localhost | Unverified | Not checked; prove in M3-T1 | |
 | <a id="a-14"></a>A-14 | WCAG 2.2 AA is the right accessibility bar | Unverified | Current status of the standard not checked | |
 | <a id="a-15"></a>A-15 | A real voter card could hold this key and BVAS could pass it on | Unverified | Today BVAS [scans a code or takes voter number digits, then checks face or fingerprint](https://www.medianigeria.com/how-inec-bvas-works-nigeria-2023-election/); the project uses mock cards | 2026-12-28 |
+| <a id="a-16"></a>A-16 | A browser can re-check 30,000 ballots within 30 minutes (NFR-7) | Unverified | Not measured; prove in M2-T6 | |
 
 ## Risk register
 
@@ -32,6 +33,7 @@
 | <a id="r-6"></a>R-6 | Three trustees collude and decrypt individual ballots | Low in simulation | High | Separate holders; documented | Author |
 | <a id="r-7"></a>R-7 | Card producer keeps key copies and works with a dishonest BVAS | Low | High | BVAS approval required, public ballots, revocation, documented | Author |
 | <a id="r-8"></a>R-8 | On-chain proof cost makes the scale target unreachable | Medium | Medium | Spike in M2-T1 | Author |
+| <a id="r-9"></a>R-9 | A tampered console page or compromised machine leaks a key | Low in simulation | High | Run from own build, own node, encrypted key files | Author |
 
 ## Open questions
 
@@ -39,7 +41,6 @@
 |---|---|---|---|---|
 | <a id="q-2"></a>Q-2 | How many trustees and key issuers in the demo? Proposed: 5 trustees, threshold 3 | Key setup and governance | Author | M2 |
 | <a id="q-3"></a>Q-3 | How many real machines for the volunteer demo? Proposed: 2 to 3 | M4 scope | Author | M4 |
-| <a id="q-4"></a>Q-4 | Web dashboard as well as the command-line verifier? Proposed: command line required, dashboard optional | M5 scope | Author | M5 |
 | <a id="q-6"></a>Q-6 | How many validator seats in the demo, and which simulated groups hold them? Proposed: 7 | Sets the failure limit and machine load | Author | M4 |
 
 ## Sources

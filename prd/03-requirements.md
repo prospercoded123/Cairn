@@ -10,7 +10,7 @@ Terms: **governors** are the parties who jointly approve setup (5 in the simulat
 
 | ID | Requirement | Pri | Acceptance criteria |
 |---|---|---|---|
-| <a id="fr-1"></a>FR-1 | Governors create an election by joint approval: candidates including a blank option, open time, close time, stations (register root of card addresses, BVAS key), trustees | M | With fewer than 3 approvals nothing is created. The stored configuration matches the proposal exactly |
+| <a id="fr-1"></a>FR-1 | Governors create an election by joint approval: candidates including a blank option, open time, close time, stations (ward, local government, state, register root of card addresses, BVAS key), trustees | M | With fewer than 3 approvals nothing is created. The stored configuration matches the proposal exactly |
 | <a id="fr-2"></a>FR-2 | Governors register station devices, including one spare per station, and can revoke a device at any time | M | An unregistered or revoked device cannot submit anything. Revocation needs 3 approvals |
 | <a id="fr-3"></a>FR-3 | Election configuration cannot change after the open time | M | Every configuration call after opening fails. Device revocation still works |
 | <a id="fr-4"></a>FR-4 | Validators can be added or removed by validator vote | M | A fifth validator joins and another is removed on a running network without a restart |
@@ -52,14 +52,16 @@ Terms: **governors** are the parties who jointly approve setup (5 in the simulat
 
 | ID | Requirement | Pri | Acceptance criteria |
 |---|---|---|---|
-| <a id="fr-22"></a>FR-22 | A command-line verifier, using its own node, re-checks every proof, rebuilds every total and compares it with the published result | M | Passes on an honest run. Fails and names the station when a result, total or proof is wrong |
+| <a id="fr-22"></a>FR-22 | The Verify section of the console app, using the checker's own node, re-checks every proof, rebuilds every total and compares it with the published result | M | Passes on an honest run. Fails and names the station when a result, total or proof is wrong |
 | <a id="fr-23"></a>FR-23 | The verifier checks the deployed contract code against the local build and saves block checkpoints to detect rewritten history | S | A different contract or a changed past block is reported |
-| <a id="fr-24"></a>FR-24 | A read-only web page shows stations, statuses, counts and rejected ballots | C | Figures match the verifier's |
+| <a id="fr-24"></a>FR-24 | The Verify section also lists stations, statuses, counts and rejected ballots for browsing | C | Figures match the verification run |
 | <a id="fr-25"></a>FR-25 | A simulator creates an election with known choices and drives many stations, with options for network cuts and tampering | M | The same seed gives the same choices and ground truth |
 | <a id="fr-26"></a>FR-26 | An attack suite runs each [scenario](#attack-scenarios) and reports expected against actual | M | One command. Scenarios that succeed by design are shown as such, not as passes of a defence |
 | <a id="fr-27"></a>FR-27 | Parallel testing: a randomly chosen device casts known mock votes in a separate test election and the totals are compared | S | A tampering device is reported. The report states what sampling cannot prove |
 | <a id="fr-28"></a>FR-28 | Cast or challenge: before confirming, the voter or an observer can have the device open its encryption to a checking tool; that ballot is discarded | C | A device that encrypted a different choice is caught. A challenged ballot can never be cast |
 | <a id="fr-29"></a>FR-29 | A threat model lists what Cairn stops, what it only helps with and what it does not stop, and says it must not be used for a real vote | M | Every attack scenario appears. Linked from the README |
+| <a id="fr-31"></a>FR-31 | One web app, separate from the station app, has Govern, Trustee and Verify sections ([DR-7](02-tech-stack.md#dr-7)). It runs from the user's own machine | M | A full election is set up, finalised, decrypted and verified from the browser. No private key or key share leaves the browser |
+| <a id="fr-32"></a>FR-32 | The Verify section shows totals by ward, local government and state, added up from station results | M | Each area equals the sum of its Counted stations, and states how many of its stations are Disputed or not yet published. Names are mock data ([NFR-13](#nfr-13)) |
 
 ### Won't (this version)
 
@@ -96,8 +98,8 @@ Voter receipts or self-checking of the choice, hardware-backed keys, native mobi
 | <a id="nfr-6"></a>NFR-6 | Device speed | Encrypting and proving a four-option ballot takes 2 s or less on a mid-range laptop | Benchmark |
 | <a id="nfr-7"></a>NFR-7 | Verifier speed | Full re-check of 30,000 ballots in 30 minutes or less | Timed run |
 | <a id="nfr-8"></a>NFR-8 | Key protection | Device, BVAS and trustee keys are encrypted at rest with a passphrase and never committed or logged | Test and secret scan |
-| <a id="nfr-9"></a>NFR-9 | Network exposure | Node RPC listens only on localhost or the private network, with only the needed API groups enabled | Port and config check |
-| <a id="nfr-10"></a>NFR-10 | Accessibility | Station app meets WCAG 2.2 AA for keyboard use, contrast, focus and target size | Automated check plus keyboard walkthrough |
+| <a id="nfr-9"></a>NFR-9 | Network exposure | Node RPC listens only on localhost or the private network, with only the needed API groups enabled, and accepts browser requests only from the apps' addresses | Port and config check |
+| <a id="nfr-10"></a>NFR-10 | Accessibility | Station and console apps meet WCAG 2.2 AA for keyboard use, contrast, focus and target size | Automated check plus keyboard walkthrough |
 | <a id="nfr-11"></a>NFR-11 | Reproducibility | A fresh clone reaches a running simulated election with 3 documented commands or fewer, with pinned versions | CI and a clean-machine run |
 | <a id="nfr-12"></a>NFR-12 | Observability | Every rejection, submission failure and finalisation is logged as structured JSON with no secrets | Log tests |
 | <a id="nfr-13"></a>NFR-13 | Data | Mock data only: no real voters, parties or INEC branding | Review |
