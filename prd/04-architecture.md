@@ -451,7 +451,7 @@ Impact: a trustee share or approver key leaks, or a bad election looks verified.
 
 - Tools write structured JSON logs to `logs/` daily; no secrets or choices. The station app keeps a local event log that can be exported.
 - Health: a script reports peers, block height, last block age, validator set.
-- Deploy: Docker Compose with pinned image versions and named volumes. Rollback means starting a new network from genesis; chain data is not migrated.
+- Deploy: Docker Compose runs the nodes, the station app and the console app, with pinned image versions and named volumes. App and RPC ports are bound to localhost or the private network, and pages are opened on localhost so the camera and browser cryptography work ([A-13](06-assumptions-risks-questions.md#a-13)). Each approver and trustee runs their own console container, never a shared one ([UP-20](#up-20)). During development the apps run directly for faster reloads. Rollback means starting a new network from genesis; chain data is not migrated.
 - Besu upgrades are deliberate: read the release notes, run the full suite first.
 
 ## Testing strategy

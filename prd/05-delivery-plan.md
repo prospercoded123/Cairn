@@ -105,6 +105,7 @@ Covers: FR-9 to 13, 19, NFR-2, 8, 10, UP-2, 4, 5, 7, 18.
 ### M3-T1 Station screens (L)
 - [ ] M3-T1.1 Load the `design-system` skill; design the card, ballot, review and confirmation states
 - [ ] M3-T1.2 Camera scan (`@zxing/browser`) with typed fallback; passphrase unlock
+- [ ] M3-T1.3 Container images for the station and console apps, added to Docker Compose
 
 Acceptance: [FR-10](03-requirements.md#fr-10), [FR-11](03-requirements.md#fr-11), [FR-13](03-requirements.md#fr-13), [NFR-10](03-requirements.md#nfr-10) pass.
 

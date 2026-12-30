@@ -100,7 +100,7 @@ Voter receipts or self-checking of the choice, hardware-backed keys, native mobi
 | <a id="nfr-8"></a>NFR-8 | Key protection | Device, BVAS and trustee keys are encrypted at rest with a passphrase and never committed or logged | Test and secret scan |
 | <a id="nfr-9"></a>NFR-9 | Network exposure | Node RPC listens only on localhost or the private network, with only the needed API groups enabled, and accepts browser requests only from the apps' addresses | Port and config check |
 | <a id="nfr-10"></a>NFR-10 | Accessibility | Station and console apps meet WCAG 2.2 AA for keyboard use, contrast, focus and target size | Automated check plus keyboard walkthrough |
-| <a id="nfr-11"></a>NFR-11 | Reproducibility | A fresh clone reaches a running simulated election with 3 documented commands or fewer, with pinned versions | CI and a clean-machine run |
+| <a id="nfr-11"></a>NFR-11 | Reproducibility | A fresh clone reaches a running simulated election with 3 documented commands or fewer, with pinned versions. One Docker Compose command starts the nodes and both apps, with Docker as the only install needed for that | CI and a clean-machine run |
 | <a id="nfr-12"></a>NFR-12 | Observability | Every rejection, submission failure and finalisation is logged as structured JSON with no secrets | Log tests |
 | <a id="nfr-13"></a>NFR-13 | Data | Mock data only: no real voters, parties or INEC branding | Review |
 | <a id="nfr-14"></a>NFR-14 | Code quality | Ballot cryptography and contracts have 90% or higher line coverage with a negative test for every rejection | Coverage report |
