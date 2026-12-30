@@ -7,7 +7,7 @@ How Cairn meets [the requirements](03-requirements.md) on the [approved stack](0
 ```mermaid
 flowchart TB
   subgraph Control["Election control (people)"]
-    CA["Console app: Govern and Trustee"]
+    CA["Console app: Setup and Trustee"]
   end
   subgraph Voting["Voting (polling station)"]
     BV[Simulated BVAS]
@@ -15,7 +15,7 @@ flowchart TB
   end
   subgraph Network["Recording (Besu QBFT network)"]
     VAL[4 validators]
-    C[Election and Governance contracts]
+    C[Election and Approval contracts]
   end
   subgraph Checking["Checking (anyone)"]
     VN[Verifier node]
@@ -33,16 +33,16 @@ flowchart TB
   SIM -->|fake and hostile ballots| VAL
 ```
 
-The three main parties are the stations, the validators and the verifiers. Governors and trustees control the election but do not record ballots. The console app is one web app with three sections, shown twice because different people use it. It has no server of its own.
+The three main parties are the stations, the validators and the verifiers. Approvers and trustees control the election but do not record ballots. The console app is one web app with three sections, shown twice because different people use it. It has no server of its own.
 
 | Component | Job | Trust |
 |---|---|---|
 | Station app (React) | Card and register check, ballot, encryption, proof, signing | Trusted to encrypt the voter's real choice. This is the weakest point ([UP-1](#up-1)) |
 | Simulated BVAS | Mock identity check, card scan, signed approval. A screen in the station app with its own key; a real one is a separate device | Trusted to approve only the real card holder |
-| Governance contract | M-of-N approval for setup and revocation | Code |
+| Approval contract | M-of-N approval for setup and revocation | Code |
 | Election contract | All acceptance rules, encrypted totals, finalisation, result checks | Code, not upgradeable |
 | Validators | Order and finalise | Safe while fewer than a third are faulty |
-| Console app (React) | Govern, Trustee and Verify screens | Run from the user's own machine ([UP-20](#up-20)) |
+| Console app (React) | Setup, Trustee and Verify screens | Run from the user's own machine ([UP-20](#up-20)) |
 | Verifier node | Independent copy of the chain | The reader's own |
 | Trustees | Key shares and decryption of totals | Fewer than 3 dishonest |
 
@@ -68,11 +68,11 @@ Both apps and every script use the same `packages/crypto`, and the verifier's pr
 ```mermaid
 sequenceDiagram
   autonumber
-  actor G as Governors
+  actor G as Approvers
   actor T as Trustees
   participant CL as Card script
   participant CA as Console app
-  participant GC as Governance
+  participant GC as Approval contract
   participant EC as Election
   G->>CL: Produce voter cards for each station
   CL-->>G: Printable cards and register roots
@@ -209,9 +209,9 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   autonumber
-  actor G as Governors
+  actor G as Approvers
   participant CA as Console app
-  participant GC as Governance
+  participant GC as Approval contract
   participant EC as Election
   G->>CA: Propose revocation
   G->>CA: Approve, 3 of 5
@@ -237,16 +237,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  GOV[Governance: Governor, Proposal]
+  APR[Approval: Approver, Proposal]
   SET[Setup: Election, Station, Device, Trustee]
   VOTE[Voting: Ballot, UsedCard, StationAggregate]
   TAL[Tally: PartialDecryption, StationResult]
-  GOV -->|approves| SET
+  APR -->|approves| SET
   SET -->|constrains| VOTE
   VOTE -->|aggregates feed| TAL
 ```
 
-### Governance and setup
+### Approval and setup
 
 ```mermaid
 erDiagram
@@ -256,7 +256,7 @@ erDiagram
   STATION ||--|{ DEVICE : has
   PROPOSAL {
     uint id PK
-    bytes32 payloadHash "what governors approve"
+    bytes32 payloadHash "what approvers approve"
     uint approvals "3 of 5"
   }
   ELECTION {
@@ -341,8 +341,8 @@ There is no HTTP API of our own. The contract functions are the API; nodes serve
 
 | Function | Caller | Notes |
 |---|---|---|
-| `propose`, `approve` | Governor | Executes at the third approval |
-| `createElection`, `registerDevice`, `revokeDevice` | Governance only | |
+| `propose`, `approve` | Approver | Executes at the third approval |
+| `createElection`, `registerDevice`, `revokeDevice` | Approval contract only | |
 | `postCommitments`, `postShares`, `confirmShare` | Trustee | Complaint resets the ceremony |
 | `castBallot(stationId, registerProof, bvasSignature, cardSignature, ciphertexts, proofs)` | Device | The card address is recovered from its signature; the private key is never sent |
 | `finalise(stationId)` | Anyone | |
@@ -435,13 +435,13 @@ Impact: with more than a third of seats offline, the chain and voting halt. Beha
 
 <a id="up-20"></a>
 ### UP-20: A tampered console page steals a key or shows a false pass
-Impact: a trustee share or governor key leaks, or a bad election looks verified. Behavior: run the app from your own build of the open source, verify against your own node, and never use a hosted copy for keys. Not prevented if the person's machine is compromised. Covered by [M5-T4](05-delivery-plan.md#m5-t4).
+Impact: a trustee share or approver key leaks, or a bad election looks verified. Behavior: run the app from your own build of the open source, verify against your own node, and never use a hosted copy for keys. Not prevented if the person's machine is compromised. Covered by [M5-T4](05-delivery-plan.md#m5-t4).
 
 ## Security, privacy and compliance
 
-**Attackers:** compromised station device or BVAS or its builder, card producer, dishonest governor or trustee minority, colluding validators, network observer, card thief, outsider with RPC access, and a malicious dependency.
+**Attackers:** compromised station device or BVAS or its builder, card producer, dishonest approver or trustee minority, colluding validators, network observer, card thief, outsider with RPC access, and a malicious dependency.
 
-**Sensitive data:** card private keys, device, BVAS, governor, trustee and validator keys, key shares, encryption randomness (never stored).
+**Sensitive data:** card private keys, device, BVAS, approver, trustee and validator keys, key shares, encryption randomness (never stored).
 
 **Controls:** M-of-N for setup and revocation; separate device and BVAS keys; passphrase-encrypted keys; pinned and locked dependencies with an audit step in CI; minimal RPC groups and explicit CORS origins; no admin override in contracts.
 

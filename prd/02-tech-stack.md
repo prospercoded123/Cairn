@@ -125,15 +125,15 @@ All are **accepted** (2026-12-28) unless marked superseded.
 - Seats are published and fixed before voting opens.
 - Anyone without a seat can still run a verifier.
 
-**Consequences.** At least 4 seats; the demo can grow beyond that ([Q-6](06-assumptions-risks-questions.md#q-6)). Alliances cannot be detected by code, so the bloc limit is a judgement made by governors. No change to contracts or cryptography.
+**Consequences.** At least 4 seats; the demo can grow beyond that ([Q-6](06-assumptions-risks-questions.md#q-6)). Alliances cannot be detected by code, so the bloc limit is a judgement made by approvers. No change to contracts or cryptography.
 
 <a id="dr-7"></a>
-### DR-7: One web app for governing, decrypting and checking
+### DR-7: One web app for setup, decrypting and checking
 
-**Context.** Governors, trustees and verifiers were to use command-line tools.
+**Context.** Approvers, trustees and verifiers were to use command-line tools.
 
 **Options.**
-1. One web app with Govern, Trustee and Verify sections, talking to a node over JSON-RPC.
+1. One web app with Setup, Trustee and Verify sections, talking to a node over JSON-RPC.
 2. Command-line tools: less to build and fewer places for a key to leak, but harder to learn from and to demo.
 
 **Decision (accepted, 2026-12-30).** Option 1. Card production, the simulator, the attack suite and the health check stay as scripts.

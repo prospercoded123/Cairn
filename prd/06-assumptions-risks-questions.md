@@ -39,7 +39,7 @@
 
 | ID | Question | Why it matters | Owner | Needed by |
 |---|---|---|---|---|
-| <a id="q-2"></a>Q-2 | How many trustees and key issuers in the demo? Proposed: 5 trustees, threshold 3 | Key setup and governance | Author | M2 |
+| <a id="q-2"></a>Q-2 | How many trustees and key issuers in the demo? Proposed: 5 trustees, threshold 3 | Key setup and approvals | Author | M2 |
 | <a id="q-3"></a>Q-3 | How many real machines for the volunteer demo? Proposed: 2 to 3 | M4 scope | Author | M4 |
 | <a id="q-6"></a>Q-6 | How many validator seats in the demo, and which simulated groups hold them? Proposed: 7 | Sets the failure limit and machine load | Author | M4 |
 

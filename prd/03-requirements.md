@@ -2,16 +2,16 @@
 
 What Cairn must do. Architecture and the delivery plan link here instead of restating. Priority: **M**ust, **S**hould, **C**ould, **W**on't.
 
-Terms: **governors** are the parties who jointly approve setup (5 in the simulation, 3 approvals needed). **BVAS** is the simulated device that verifies a voter's identity. **Trustees** jointly hold the election key. A **voter card** carries a signing key in a QR code. A **station** is a polling unit.
+Terms: **approvers** are the parties who jointly approve setup (5 in the simulation, 3 approvals needed). **BVAS** is the simulated device that verifies a voter's identity. **Trustees** jointly hold the election key. A **voter card** carries a signing key in a QR code. A **station** is a polling unit.
 
 ## Functional requirements
 
-### Governance and setup
+### Approval and setup
 
 | ID | Requirement | Pri | Acceptance criteria |
 |---|---|---|---|
-| <a id="fr-1"></a>FR-1 | Governors create an election by joint approval: candidates including a blank option, open time, close time, stations (ward, local government, state, register root of card addresses, BVAS key), trustees | M | With fewer than 3 approvals nothing is created. The stored configuration matches the proposal exactly |
-| <a id="fr-2"></a>FR-2 | Governors register station devices, including one spare per station, and can revoke a device at any time | M | An unregistered or revoked device cannot submit anything. Revocation needs 3 approvals |
+| <a id="fr-1"></a>FR-1 | Approvers create an election by joint approval: candidates including a blank option, open time, close time, stations (ward, local government, state, register root of card addresses, BVAS key), trustees | M | With fewer than 3 approvals nothing is created. The stored configuration matches the proposal exactly |
+| <a id="fr-2"></a>FR-2 | Approvers register station devices, including one spare per station, and can revoke a device at any time | M | An unregistered or revoked device cannot submit anything. Revocation needs 3 approvals |
 | <a id="fr-3"></a>FR-3 | Election configuration cannot change after the open time | M | Every configuration call after opening fails. Device revocation still works |
 | <a id="fr-4"></a>FR-4 | Validators can be added or removed by validator vote | M | A fifth validator joins and another is removed on a running network without a restart |
 | <a id="fr-5"></a>FR-5 | Anyone with the genesis file and a peer address can run a verifier node | M | A documented single command on a second machine syncs to the chain head |
@@ -60,7 +60,7 @@ Terms: **governors** are the parties who jointly approve setup (5 in the simulat
 | <a id="fr-27"></a>FR-27 | Parallel testing: a randomly chosen device casts known mock votes in a separate test election and the totals are compared | S | A tampering device is reported. The report states what sampling cannot prove |
 | <a id="fr-28"></a>FR-28 | Cast or challenge: before confirming, the voter or an observer can have the device open its encryption to a checking tool; that ballot is discarded | C | A device that encrypted a different choice is caught. A challenged ballot can never be cast |
 | <a id="fr-29"></a>FR-29 | A threat model lists what Cairn stops, what it only helps with and what it does not stop, and says it must not be used for a real vote | M | Every attack scenario appears. Linked from the README |
-| <a id="fr-31"></a>FR-31 | One web app, separate from the station app, has Govern, Trustee and Verify sections ([DR-7](02-tech-stack.md#dr-7)). It runs from the user's own machine | M | A full election is set up, finalised, decrypted and verified from the browser. No private key or key share leaves the browser |
+| <a id="fr-31"></a>FR-31 | One web app, separate from the station app, has Setup, Trustee and Verify sections ([DR-7](02-tech-stack.md#dr-7)). It runs from the user's own machine | M | A full election is set up, finalised, decrypted and verified from the browser. No private key or key share leaves the browser |
 | <a id="fr-32"></a>FR-32 | The Verify section shows totals by ward, local government and state, added up from station results | M | Each area equals the sum of its Counted stations, and states how many of its stations are Disputed or not yet published. Names are mock data ([NFR-13](#nfr-13)) |
 
 ### Won't (this version)
@@ -114,7 +114,7 @@ Voter receipts or self-checking of the choice, hardware-backed keys, native mobi
 
 ```mermaid
 flowchart LR
-  G([Governors])
+  G([Approvers])
   VA([Validator operator])
   T([Trustees])
   O([BVAS officer])

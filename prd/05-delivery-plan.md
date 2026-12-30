@@ -30,7 +30,7 @@ Acceptance: blocks continue with one validator stopped.
 
 <a id="m1-t3"></a>
 ### M1-T3 Election contract, first version (M)
-- [ ] M1-T3.1 Stations, devices, window, single admin standing in for governors
+- [ ] M1-T3.1 Stations, devices, window, single admin standing in for approvers
 - [ ] M1-T3.2 Register proof, BVAS and card signatures, used cards, rejected records
 - [ ] M1-T3.3 Forge tests
 
@@ -135,9 +135,9 @@ Depends on: M1, and the console app from M2 (real devices in M3 helpful, not req
 Covers: FR-1 to 5, 30, NFR-3, 9, 12, UP-15, 16.
 
 <a id="m4-t1"></a>
-### M4-T1 Governance contract (M)
+### M4-T1 Approval contract (M)
 - [ ] M4-T1.1 Propose and approve; move setup and devices behind it
-- [ ] M4-T1.2 Govern section of the console app, including finalise
+- [ ] M4-T1.2 Setup section of the console app, including finalise
 
 Acceptance: [FR-1](03-requirements.md#fr-1), [FR-2](03-requirements.md#fr-2), [FR-3](03-requirements.md#fr-3) and [FR-31](03-requirements.md#fr-31) criteria pass.
 
